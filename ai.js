@@ -43,10 +43,10 @@ function fresh(){if(busy)return;active=null;input.value="";count();feedback.hidd
 // Local app identity: answer creator/model questions without an API request.
 function identityReply(prompt, label){
  const q=prompt.toLowerCase().replace(/[’']/g,"").trim();
- const asksCreator=/\\b(who|which person)\\b.*\\b(develop(?:ed|er)?|creat(?:ed|or)?|built|made|build|make|behind)\\b/.test(q)
-  || /\\b(your|the)\\s+(developer|creator|maker|founder)\\b/.test(q);
- const asksModel=/\\b(which|what)\\s+(ai\\s+|language\\s+|llm\\s+)?model\\b/.test(q)
-  || /\\b(are you|you are)\\s+(gpt|llama|claude|gemini)\\b/.test(q);
+ const asksCreator=/\b(who|which person)\b.*\b(develop(?:ed|er)?|creat(?:ed|or)?|built|made|build|make|behind)\b/.test(q)
+  || /\b(your|the)\s+(developer|creator|maker|founder)\b/.test(q);
+ const asksModel=/\b(which|what)\s+(ai\s+|language\s+|llm\s+)?model\b/.test(q)
+  || /\b(are you|you are)\s+(gpt|llama|claude|gemini)\b/.test(q);
  if(asksCreator) return "Folio AI was developed by Oneil.";
  if(asksModel) return "I’m Folio AI, an application developed by Oneil. The selected AI model is "+label+", provided through Puter.js.";
  return null;
