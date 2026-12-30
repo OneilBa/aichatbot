@@ -85,8 +85,8 @@ function rememberRequest(prompt){
 }
 function storeRequestedMemory(note){
  const old={...memory};
- if(memory.notes.split("\\n").some(n=>n.trim().toLowerCase()===note.toLowerCase()))return "I already have that in memory.";
- const next=(memory.notes?memory.notes+"\\n":"")+note;
+ if(memory.notes.split("\n").some(n=>n.trim().toLowerCase()===note.toLowerCase()))return "I already have that in memory.";
+ const next=(memory.notes?memory.notes+"\n":"")+note;
  if(next.length>6000)return "Memory is full. Please edit your memory notes to make room.";
  memory={notes:next,enabled:true};
  if(!saveMemory()){memory=old;return "I couldn't save that to browser storage. Please check your storage settings.";}
