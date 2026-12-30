@@ -43,13 +43,13 @@ function fresh(){if(busy)return;active=null;input.value="";count();feedback.hidd
 // Local app identity: answer creator/model questions without an API request.
 function identityReply(prompt, label){
  const q=prompt.toLowerCase().replace(/[’']/g,"").trim();
- const asksCreator=/\b(who|which person)\b.*\b(develop(?:ed|er)?|creat(?:ed|or)?|built|made|build|make|behind)\b/.test(q)
-  || /\b(your|the)\s+(developer|creator|maker|founder)\b/.test(q);
- const asksModel=/\b(which|what)\s+(ai\s+|language\s+|llm\s+)?model\b/.test(q)
-  || /\b(are you|you are)\s+(gpt|llama|claude|gemini)\b/.test(q);
- if(asksCreator) return "Folio AI was developed by Oneil.";
- if(asksModel) return "I’m Folio AI, an application developed by Oneil. The selected AI model is "+label+", provided through Puter.js.";
- return null;
+ const identity=/\b(who|what|which)\b.*\b(you|your|model|creator|developer|made|built|developed|created)\b/.test(q)
+  || /\b(your|ur)\s+(name|model|creator|developer|maker|identity|company)\b/.test(q)
+  || /\b(are you|you are)\s+(gpt|llama|claude|gemini|chatgpt)\b/.test(q)
+  || /\b(developed|created|built|made)\s+you\b/.test(q);
+ if(!identity)return null;
+ if(/\b(model|gpt|llama|claude|gemini|chatgpt)\b/.test(q))return "I’m Folio AI, developed by Oneil. My selected model is "+label+".";
+ return "I’m Folio AI, developed by Oneil.";
 }
 async function submit(){
  const prompt=input.value.trim();if(!prompt||busy)return;
@@ -66,7 +66,7 @@ async function submit(){
  try{
   if(localAnswer){t.messages.push({role:"assistant",content:localAnswer,label});save();render();return;}
   const opts={};if(model.value)opts.model=model.value;
-  const res=await puter.ai.chat([...previous,{role:"user",content:prompt}],opts);
+  const res=await puter.ai.chat([{role:"system",content:"You are Folio AI, an application developed by Oneil. When asked about your application identity or developer, identify Folio AI and Oneil. Do not claim Oneil trained the underlying model. The selected model is "+label+"."},...previous,{role:"user",content:prompt}],opts);
   const raw=res?.message?.content??res?.text??res;
   const answer=typeof raw==="string"?raw:JSON.stringify(raw,null,2);
   if(!answer)throw new Error("Empty response");
