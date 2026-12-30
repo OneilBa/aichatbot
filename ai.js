@@ -7,7 +7,7 @@ const feedback=$("composer-feedback"), counter=$("char-counter");
 const key="folio-threads-v1";
 // Visible build marker to verify the correct script is loaded.
 const buildMarker=document.createElement("small");
-buildMarker.textContent="Folio build 4";
+buildMarker.textContent="Folio build 5";
 buildMarker.style.cssText="position:fixed;bottom:2px;left:4px;z-index:9999;font:10px sans-serif;opacity:.65;pointer-events:none";
 document.body.appendChild(buildMarker);
 let threads=[], active=null, busy=false;
@@ -47,13 +47,12 @@ function bindStarters(){main.querySelectorAll(".prompt-starter").forEach(b=>b.on
 function fresh(){if(busy)return;active=null;input.value="";count();feedback.hidden=true;close();render();input.focus();}
 // Local app identity: answer creator/model questions without an API request.
 function identityReply(prompt, label){
- const q=prompt.toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
- const words=q.split(" ");
- const has=(...terms)=>terms.some(term=>words.includes(term));
- const creator=has("who","whom","whose","creator","developer","maker","founder","developed","created","built","made") && has("you","your","ur","creator","developer","maker","founder","fol io","folio");
- const modelQuestion=has("model","llm") && has("you","your","ur","which","what");
- if(creator)return "Folio AI was developed by Oneil.";
- if(modelQuestion)return "I am Folio AI, developed by Oneil. The selected underlying model is "+label+".";
+ const q=prompt.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9\\s]/g," ").replace(/\\s+/g," ").trim();
+ // Only intercept direct questions about this assistant, never general questions.
+ const creator=/^(?:(?:please )?(?:who (?:are you (?:made|created|developed|built) by|(?:made|created|developed|built|designed|programmed) (?:you|this (?:app|application|assistant|ai)))|who (?:is|was) (?:your|the) (?:creator|developer|maker|founder)|whos (?:your|the) (?:creator|developer|maker)|who (?:is|was) behind (?:you|folio ai)|(?:tell me )?(?:who (?:made|created|developed|built) you)))(?: please| thanks)?$/;
+ const modelQuestion=/^(?:(?:what|which) (?:ai )?model (?:are you|do you (?:use|run|run on|use for this app)|is (?:this|this app|this ai))|what (?:are you|llm are you)|which llm are you)(?: please)?$/;
+ if(creator.test(q))return "Folio AI was developed by Oneil.";
+ if(modelQuestion.test(q))return "I am Folio AI, developed by Oneil. The selected underlying model is "+label+".";
  return null;
 }
 async function submit(){
@@ -71,7 +70,7 @@ async function submit(){
  try{
   if(localAnswer){t.messages.push({role:"assistant",content:localAnswer,label});save();render();return;}
   const opts={};if(model.value)opts.model=model.value;
-  const res=await puter.ai.chat([{role:"system",content:"You are Folio AI, an application developed by Oneil. When asked about your application identity or developer, identify Folio AI and Oneil. Do not claim Oneil trained the underlying model. The selected model is "+label+"."},...previous,{role:"user",content:prompt}],opts);
+  const res=await puter.ai.chat([{role:"system",content:"You are Folio AI, an application developed by Oneil. Only when explicitly asked about your application identity or developer, identify Folio AI and Oneil. Answer all other questions normally and helpfully. Do not claim Oneil trained the underlying model. The selected model is "+label+"."},...previous,{role:"user",content:prompt}],opts);
   const raw=res?.message?.content??res?.text??res;
   const answer=typeof raw==="string"?raw:JSON.stringify(raw,null,2);
   if(!answer)throw new Error("Empty response");
