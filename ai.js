@@ -47,12 +47,11 @@ function bindStarters(){main.querySelectorAll(".prompt-starter").forEach(b=>b.on
 function fresh(){if(busy)return;active=null;input.value="";count();feedback.hidden=true;close();render();input.focus();}
 // Local app identity: answer creator/model questions without an API request.
 function identityReply(prompt, label){
- const q=prompt.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9\\s]/g," ").replace(/\\s+/g," ").trim();
- // Only intercept direct questions about this assistant, never general questions.
- const creator=/^(?:(?:please )?(?:who (?:are you (?:made|created|developed|built) by|(?:made|created|developed|built|designed|programmed) (?:you|this (?:app|application|assistant|ai)))|who (?:is|was) (?:your|the) (?:creator|developer|maker|founder)|whos (?:your|the) (?:creator|developer|maker)|who (?:is|was) behind (?:you|folio ai)|(?:tell me )?(?:who (?:made|created|developed|built) you)))(?: please| thanks)?$/;
- const modelQuestion=/^(?:(?:what|which) (?:ai )?model (?:are you|do you (?:use|run|run on|use for this app)|is (?:this|this app|this ai))|what (?:are you|llm are you)|which llm are you)(?: please)?$/;
- if(creator.test(q))return "Folio AI was developed by Oneil.";
- if(modelQuestion.test(q))return "I am Folio AI, developed by Oneil. The selected underlying model is "+label+".";
+ const q=prompt.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim().replace(/^(please |can you tell me |tell me )/,"").replace(/ (please|thanks)$/,"");
+ const creator=new Set(["who developed you","who made you","who created you","who built you","who designed you","who programmed you","who is your creator","whos your creator","who is your developer","whos your developer","who is your maker","who is behind you","who developed this app","who created folio ai","who developed folio ai","who made folio ai","who are you made by","who are you developed by"]);
+ const models=new Set(["what model are you","which model are you","what ai model are you","which ai model are you","what model do you use","which model do you use","what llm are you","which llm are you"]);
+ if(creator.has(q))return "Folio AI was developed by Oneil.";
+ if(models.has(q))return "I am Folio AI, developed by Oneil. The selected underlying model is "+label+".";
  return null;
 }
 async function submit(){
