@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Folio AI — Active Thread &amp; Formatting</title>
+  <title>Folio AI — Your AI Assistant</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script>
     tailwind.config = {
@@ -91,7 +91,22 @@
     }
     [hidden] { display: none !important; }
   </style>
-<style>[hidden]{display:none!important} main{min-height:50vh} .ai-content{overflow-wrap:anywhere;line-height:1.65;font-family:Inter,sans-serif} .ai-content h1,.ai-content h2,.ai-content h3{font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;margin:1em 0 .4em}.ai-content h1{font-size:22px}.ai-content h2{font-size:18px}.ai-content h3{font-size:15px}.ai-content p,.ai-content ul,.ai-content ol{margin:.65em 0}.ai-content ul{list-style:disc;padding-left:1.5em}.ai-content ol{list-style:decimal;padding-left:1.5em}.ai-content pre{background:#0f172a;color:#f8fafc;padding:16px;border-radius:12px;overflow:auto}.ai-content code{font-family:"JetBrains Mono",monospace}.ai-content :not(pre)>code{background:#e2e8f0;padding:2px 4px;border-radius:4px}.ai-content table{border-collapse:collapse;display:block;overflow:auto}.ai-content td,.ai-content th{border:1px solid #cbd5e1;padding:8px}.ai-content blockquote{border-left:3px solid #1d4ed8;padding-left:12px}.ai-content a{color:#1d4ed8;text-decoration:underline}.ai-content strong{font-weight:700}</style></head>
+<style>[hidden]{display:none!important} main{min-height:50vh} .ai-content{overflow-wrap:anywhere;line-height:1.65;font-family:Inter,sans-serif} .ai-content h1,.ai-content h2,.ai-content h3{font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;margin:1em 0 .4em}.ai-content h1{font-size:22px}.ai-content h2{font-size:18px}.ai-content h3{font-size:15px}.ai-content p,.ai-content ul,.ai-content ol{margin:.65em 0}.ai-content ul{list-style:disc;padding-left:1.5em}.ai-content ol{list-style:decimal;padding-left:1.5em}.ai-content pre{background:#0f172a;color:#f8fafc;padding:16px;border-radius:12px;overflow:auto}.ai-content code{font-family:"JetBrains Mono",monospace}.ai-content :not(pre)>code{background:#e2e8f0;padding:2px 4px;border-radius:4px}.ai-content table{border-collapse:collapse;display:block;overflow:auto}.ai-content td,.ai-content th{border:1px solid #cbd5e1;padding:8px}.ai-content blockquote{border-left:3px solid #1d4ed8;padding-left:12px}.ai-content a{color:#1d4ed8;text-decoration:underline}.ai-content strong{font-weight:700}</style><style>
+.folio-hero{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:clamp(32px,8vh,90px) 12px 18px;animation:folio-in .5s ease both}
+.folio-orb{width:76px;height:76px;border-radius:25px;display:grid;place-items:center;color:white;background:linear-gradient(145deg,#60a5fa,#2563eb 55%,#4338ca);box-shadow:0 12px 35px #2563eb35,inset 0 1px 2px #ffffff80;transform:rotate(-8deg)}
+.folio-orb span{font-size:38px;transform:rotate(8deg)}
+.folio-eyebrow{font-size:11px;letter-spacing:.2em;font-weight:700;color:#2563eb;margin-top:12px}
+.folio-hero h1{font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(42px,9vw,72px);font-weight:800;letter-spacing:-.065em;line-height:1.1;margin:0}
+.folio-hero h1 span{background:linear-gradient(110deg,#2563eb,#7c3aed);background-clip:text;-webkit-text-fill-color:transparent}
+.folio-hero p{color:#64748b;font-size:clamp(16px,3vw,20px);margin:0}
+.folio-ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:540px;width:100%;margin:0 auto 20px;animation:folio-in .65s ease both}
+.folio-ideas button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:16px;border:1px solid #dbe4f0;border-radius:18px;background:#fff;box-shadow:0 3px 12px #0f172a08;transition:transform .2s,border-color .2s,box-shadow .2s}
+.folio-ideas button:hover,.folio-ideas button:focus-visible{transform:translateY(-3px);border-color:#93b4ff;box-shadow:0 8px 22px #2563eb16}
+.folio-ideas .material-symbols-outlined{color:#2563eb;background:#eff6ff;border-radius:10px;padding:7px;font-size:22px;margin-bottom:4px}
+.folio-ideas strong{font-size:15px;color:#0f172a}.folio-ideas small{font-size:12px;color:#64748b}
+@keyframes folio-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.folio-hero,.folio-ideas{animation:none}.folio-ideas button{transition:none}}
+</style></head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
 
   <!-- Root App Shell (390px mobile-first) -->
@@ -121,169 +136,20 @@
       </div>
     </header>
 
-    <!-- Main Scrollable Thread Content -->
+    <!-- Folio AI home and conversation area -->
     <main class="flex-1 px-page-margin pt-gutter-xl pb-48 flex flex-col gap-gutter-xl">
-
-      <!-- Greeting & Workspace Focus -->
-      <section aria-labelledby="workspace-heading" class="flex flex-col gap-gutter-xs">
-        <span data-design-text-token="label-sm" class="font-mono text-label-sm uppercase text-primary">
-          TEXT WORKSPACE · READY
-        </span>
-        <h1 id="workspace-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface text-balance">
-          What would you like to analyze?
-        </h1>
-        <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose">
-          Synthesize reports, draft structured memos, or continue an active research thread.
-        </p>
+      <section class="folio-hero" aria-labelledby="home-title">
+        <div class="folio-orb" aria-hidden="true"><span class="material-symbols-outlined">auto_awesome</span></div>
+        <div class="folio-eyebrow">YOUR AI ASSISTANT</div>
+        <h1 id="home-title">Folio <span>AI</span></h1>
+        <p>What can I help you with today?</p>
       </section>
-
-      <!-- 2x2 Quick-Start Capability Cards -->
-      <section aria-labelledby="modes-heading" class="flex flex-col gap-gutter-sm">
-        <div class="flex items-center justify-between">
-          <h2 id="modes-heading" data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">
-            Quick Actions
-          </h2>
-          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant">Tap to insert</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-gutter-md">
-          <button type="button" data-prompt="/summarize " class="prompt-starter text-left bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md shadow-sm flex flex-col gap-gutter-sm hover:border-primary transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-            <div class="flex items-center justify-between w-full">
-              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-soft text-on-primary-soft">
-                <span class="material-symbols-outlined text-[18px]">summarize</span>
-              </span>
-              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">/sum</span>
-            </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Summarize</span>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Condense filings</span>
-            </div>
-          </button>
-
-          <button type="button" data-prompt="/compare " class="prompt-starter text-left bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md shadow-sm flex flex-col gap-gutter-sm hover:border-primary transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-            <div class="flex items-center justify-between w-full">
-              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-soft text-on-primary-soft">
-                <span class="material-symbols-outlined text-[18px]">compare_arrows</span>
-              </span>
-              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">/cmp</span>
-            </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Compare</span>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Contrast theses</span>
-            </div>
-          </button>
-
-          <button type="button" data-prompt="/draft " class="prompt-starter text-left bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md shadow-sm flex flex-col gap-gutter-sm hover:border-primary transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-            <div class="flex items-center justify-between w-full">
-              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-soft text-on-primary-soft">
-                <span class="material-symbols-outlined text-[18px]">article</span>
-              </span>
-              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">/drf</span>
-            </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Draft Memo</span>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Executive brief</span>
-            </div>
-          </button>
-
-          <button type="button" data-prompt="/critique " class="prompt-starter text-left bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md shadow-sm flex flex-col gap-gutter-sm hover:border-primary transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-            <div class="flex items-center justify-between w-full">
-              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-soft text-on-primary-soft">
-                <span class="material-symbols-outlined text-[18px]">fact_check</span>
-              </span>
-              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">/crt</span>
-            </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Critique</span>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Audit blind spots</span>
-            </div>
-          </button>
-        </div>
+      <section class="folio-ideas" aria-label="Conversation starters">
+        <button type="button" class="prompt-starter" data-prompt="Explain a topic to me: "><span class="material-symbols-outlined">school</span><strong>Learn</strong><small>Explore a topic</small></button>
+        <button type="button" class="prompt-starter" data-prompt="Help me write: "><span class="material-symbols-outlined">edit_note</span><strong>Write</strong><small>Draft and refine</small></button>
+        <button type="button" class="prompt-starter" data-prompt="Help me code: "><span class="material-symbols-outlined">code</span><strong>Code</strong><small>Build something</small></button>
+        <button type="button" class="prompt-starter" data-prompt="Help me brainstorm ideas for: "><span class="material-symbols-outlined">lightbulb</span><strong>Brainstorm</strong><small>Find inspiration</small></button>
       </section>
-
-      <!-- Active Continuation Card -->
-      <section aria-labelledby="active-thread-heading" class="flex flex-col gap-gutter-sm">
-        <div class="flex items-center justify-between">
-          <h2 id="active-thread-heading" data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">
-            Continue Thread
-          </h2>
-          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant tabular-nums">14m ago · 1,420 tok</span>
-        </div>
-
-        <article class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
-          <div class="p-gutter-lg flex flex-col gap-gutter-xs">
-            <div class="flex items-center gap-gutter-sm">
-              <span class="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
-              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">
-                EU AI Act compliance delta
-              </h3>
-            </div>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
-              General-purpose model obligations under Article 53 require documented training-data summaries and systemic risk evaluations prior to Q3 deployment.
-            </p>
-          </div>
-
-          <div class="px-gutter-lg py-gutter-md bg-surface-container-low border-t border-outline-variant flex flex-wrap gap-gutter-sm">
-            <button type="button" data-prompt="Extract Article 53 documentation checklist as bullet points." class="prompt-starter px-gutter-md py-gutter-xs bg-surface-container-lowest border border-outline-variant rounded-full font-label text-label-md text-on-surface hover:border-primary transition-colors duration-state-change">
-              <span data-design-text-token="label-md">Extract Article 53 checklist</span>
-            </button>
-            <button type="button" data-prompt="Draft a 1-paragraph board update on Q3 compliance timeline." class="prompt-starter px-gutter-md py-gutter-xs bg-surface-container-lowest border border-outline-variant rounded-full font-label text-label-md text-on-surface hover:border-primary transition-colors duration-state-change">
-              <span data-design-text-token="label-md">Draft board update</span>
-            </button>
-          </div>
-        </article>
-      </section>
-
-      <!-- Recent Conversations List -->
-      <section aria-labelledby="recent-heading" class="flex flex-col gap-gutter-sm">
-        <div class="flex items-center justify-between">
-          <h2 id="recent-heading" data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">
-            Recent Threads
-          </h2>
-          <button id="open-history-link" type="button" class="font-label text-label-md text-primary hover:underline">
-            <span data-design-text-token="label-md">View all (14)</span>
-          </button>
-        </div>
-
-        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
-          <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="divide-y divide-outline-variant">
-            <li>
-              <button type="button" data-prompt="Summarize Q4 board memo focusing on operating margin drivers." class="prompt-starter w-full text-left flex items-center gap-gutter-md px-gutter-lg py-gutter-md hover:bg-surface-container-low transition-colors duration-state-change">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container-low text-on-surface-variant shrink-0">
-                  <span class="material-symbols-outlined text-[18px]">chat_bubble_outline</span>
-                </span>
-                <div class="flex flex-col gap-gutter-xs min-w-0 flex-1">
-                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Summarize Q4 board memo</span>
-                  <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant tabular-nums">2h ago · 2,180 tokens · @Q4-Filings</span>
-                </div>
-              </button>
-            </li>
-            <li>
-              <button type="button" data-prompt="Draft client follow-up addressing scope revision and revised timeline." class="prompt-starter w-full text-left flex items-center gap-gutter-md px-gutter-lg py-gutter-md hover:bg-surface-container-low transition-colors duration-state-change">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container-low text-on-surface-variant shrink-0">
-                  <span class="material-symbols-outlined text-[18px]">chat_bubble_outline</span>
-                </span>
-                <div class="flex flex-col gap-gutter-xs min-w-0 flex-1">
-                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Draft client follow-up</span>
-                  <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant tabular-nums">Yesterday · 890 tokens · /draft</span>
-                </div>
-              </button>
-            </li>
-            <li>
-              <button type="button" data-prompt="Compare SaaS retention benchmarks across 2025 and 2026 cohorts." class="prompt-starter w-full text-left flex items-center gap-gutter-md px-gutter-lg py-gutter-md hover:bg-surface-container-low transition-colors duration-state-change">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container-low text-on-surface-variant shrink-0">
-                  <span class="material-symbols-outlined text-[18px]">chat_bubble_outline</span>
-                </span>
-                <div class="flex flex-col gap-gutter-xs min-w-0 flex-1">
-                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">SaaS retention cohort audit</span>
-                  <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant tabular-nums">Dec 28 · 3,410 tokens · /compare</span>
-                </div>
-              </button>
-            </li>
-          </ul>
-        </div>
-      </section>
-
     </main>
 
     <!-- Anchored Bottom Text-Only Input Composer (Shell Parity) -->
@@ -304,7 +170,7 @@
         </div>
 
         <label for="prompt-input" class="sr-only">Enter your follow-up prompt</label>
-        <textarea id="prompt-input" rows="2" maxlength="4000" placeholder="Ask a follow-up, type / for commands, or @ for context..." class="w-full p-0 bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 font-body text-body-md resize-none focus:ring-0 focus:outline-none"></textarea>
+        <textarea id="prompt-input" rows="2" maxlength="4000" placeholder="Message Folio AI..." class="w-full p-0 bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 font-body text-body-md resize-none focus:ring-0 focus:outline-none"></textarea>
 
         <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
           <div class="flex items-center gap-gutter-xs">
@@ -358,14 +224,14 @@
           </label>
         </div>
 
-        <nav class="p-gutter-md min-h-0 overflow-y-auto flex-1"><button id="home-btn" class="w-full text-left p-3 rounded-lg bg-primary-soft text-on-primary-soft">Workspace</button><button id="library-btn" class="w-full text-left p-3">Prompt library</button><h2 class="font-label text-label-md mt-4">Thread history</h2><div id="thread-list" class="flex flex-col gap-1"></div></nav>
+        <nav class="p-gutter-md min-h-0 overflow-y-auto flex-1"><button id="home-btn" class="w-full text-left p-3 rounded-lg bg-primary-soft text-on-primary-soft">Home</button><h2 class="font-label text-label-md mt-4">Thread history</h2><div id="thread-list" class="flex flex-col gap-1"></div></nav>
       </div>
 
-      <div class="p-gutter-lg border-t border-outline-variant"><span class="font-label text-label-lg">Folio AI</span><p class="text-label-sm text-on-surface-variant">Local workspace</p></div></aside>
+      <div class="p-gutter-lg border-t border-outline-variant"><span class="font-label text-label-lg">Folio AI</span><p class="text-label-sm text-on-surface-variant">AI assistant</p></div></aside>
 
   </div>
 
 <script src="https://js.puter.com/v2/"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
-<script src="ai.js?v=11"></script></div></body></html>
+<script src="ai.js?v=12"></script></div></body></html>
