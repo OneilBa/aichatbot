@@ -7,7 +7,7 @@ const feedback=$("composer-feedback"), counter=$("char-counter");
 const key="folio-threads-v1";
 // Visible build marker to verify the correct script is loaded.
 const buildMarker=document.createElement("small");
-buildMarker.textContent="Folio build 11";
+buildMarker.textContent="Folio build 12";
 buildMarker.style.cssText="position:fixed;bottom:2px;left:4px;z-index:9999;font:10px sans-serif;opacity:.65;pointer-events:none";
 document.body.appendChild(buildMarker);
 let threads=[], active=null, busy=false;
@@ -190,7 +190,7 @@ async function submit(){
 $("nav-open-btn").onclick=open;$("nav-close-btn").onclick=close;$("nav-backdrop").onclick=close;
 $("new-thread-btn").onclick=fresh;$("drawer-new-thread-btn").onclick=fresh;
 $("home-btn").onclick=fresh;
-$("library-btn").onclick=()=>{if(busy)return;fresh();input.value="Summarize the following text: ";count();input.focus();};
+
 document.querySelector('input[type="search"]').oninput=renderList;
 $("clear-input-btn").onclick=()=>{input.value="";count();input.focus();};
 $("slash-cmd-btn").onclick=()=>{input.value=(input.value+" /summarize ").trimStart().slice(0,4000);count();input.focus();};
