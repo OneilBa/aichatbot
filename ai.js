@@ -7,7 +7,7 @@ const feedback=$("composer-feedback"), counter=$("char-counter");
 const key="folio-threads-v1";
 // Visible build marker to verify the correct script is loaded.
 const buildMarker=document.createElement("small");
-buildMarker.textContent="Folio build 7";
+buildMarker.textContent="Folio build 8";
 buildMarker.style.cssText="position:fixed;bottom:2px;left:4px;z-index:9999;font:10px sans-serif;opacity:.65;pointer-events:none";
 document.body.appendChild(buildMarker);
 let threads=[], active=null, busy=false;
@@ -22,7 +22,18 @@ function renderList(){
  const list=$("thread-list");list.replaceChildren();
  const q=document.querySelector('input[type="search"]').value.toLowerCase();
  for(const t of threads.filter(t=>(t.title||"").toLowerCase().includes(q))){
-  const b=el("button","text-left p-2 rounded-lg hover:bg-surface-container "+(t.id===active?"bg-primary-soft":""),t.title||"Untitled");b.type="button";b.disabled=busy;b.onclick=()=>{active=t.id;close();render();};list.append(b);
+  const row=el("div","flex items-center gap-1 rounded-lg "+(t.id===active?"bg-primary-soft":""));
+  const b=el("button","flex-1 min-w-0 text-left p-2 rounded-lg hover:bg-surface-container truncate",t.title||"Untitled");
+  b.type="button";b.disabled=busy;b.onclick=()=>{active=t.id;close();render();};
+  const del=el("button","shrink-0 p-2 rounded-lg text-on-surface-variant hover:text-error hover:bg-surface-container","✕");
+  del.type="button";del.title="Delete conversation";del.setAttribute("aria-label","Delete conversation: "+(t.title||"Untitled"));del.disabled=busy;
+  del.onclick=()=>{
+   if(busy||!confirm("Delete this conversation? This cannot be undone."))return;
+   const old=threads;threads=threads.filter(x=>x.id!==t.id);
+   try{localStorage.setItem(key,JSON.stringify(threads));}catch{threads=old;alert("Could not delete conversation from storage.");return;}
+   if(active===t.id){active=null;render();}else renderList();
+  };
+  row.append(b,del);list.append(row);
  }
  if(!list.children.length)list.append(el("p","text-label-sm text-on-surface-variant","No saved threads."));
 }
@@ -52,7 +63,7 @@ try{const v=JSON.parse(localStorage.getItem(memoryKey)||"{}");memory={notes:type
 function saveMemory(){try{localStorage.setItem(memoryKey,JSON.stringify(memory));return true;}catch{return false;}}
 const memoryButton=el("button","w-full text-left p-3 rounded-lg hover:bg-surface-container","Memory");
 memoryButton.type="button";memoryButton.id="memory-btn";
-$("library-btn").after(memoryButton);
+$("home-btn").after(memoryButton);
 const memoryDialog=document.createElement("dialog");
 memoryDialog.style.cssText="width:min(92vw,520px);max-height:85vh;overflow:auto;border:1px solid #8886;border-radius:20px;padding:24px;background:Canvas;color:CanvasText;z-index:100";
 memoryDialog.innerHTML='<h2 style="font-size:1.4rem;font-weight:600;margin-bottom:12px">Folio Memory</h2><p style="margin-bottom:12px">Your notes are stored in this browser. When enabled, they are sent to the selected AI model with your messages.</p><label style="display:block;margin-bottom:10px"><input type="checkbox" id="memory-enabled"> Use memory in AI replies</label><label style="display:block;margin-bottom:12px"><input type="checkbox" id="memory-auto"> Automatically suggest new memories</label><label for="memory-notes" style="display:block;font-weight:600">Memory notes</label><textarea id="memory-notes" maxlength="6000" rows="9" style="width:100%;border:1px solid #8888;border-radius:10px;padding:10px;background:transparent;color:inherit" placeholder="Add preferences or project details..."></textarea><p id="memory-status" style="font-size:.85rem;margin:8px 0"></p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button id="memory-clear" type="button">Clear</button><button id="memory-cancel" type="button">Cancel</button><button id="memory-save" type="button">Save</button></div>';
