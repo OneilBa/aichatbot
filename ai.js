@@ -42,14 +42,14 @@ function bindStarters(){main.querySelectorAll(".prompt-starter").forEach(b=>b.on
 function fresh(){if(busy)return;active=null;input.value="";count();feedback.hidden=true;close();render();input.focus();}
 // Local app identity: answer creator/model questions without an API request.
 function identityReply(prompt, label){
- const q=prompt.toLowerCase().replace(/[’']/g,"").trim();
- const identity=/\b(who|what|which)\b.*\b(you|your|model|creator|developer|made|built|developed|created)\b/.test(q)
-  || /\b(your|ur)\s+(name|model|creator|developer|maker|identity|company)\b/.test(q)
-  || /\b(are you|you are)\s+(gpt|llama|claude|gemini|chatgpt)\b/.test(q)
-  || /\b(developed|created|built|made)\s+you\b/.test(q);
- if(!identity)return null;
- if(/\b(model|gpt|llama|claude|gemini|chatgpt)\b/.test(q))return "I’m Folio AI, developed by Oneil. My selected model is "+label+".";
- return "I’m Folio AI, developed by Oneil.";
+ const q=prompt.toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+ const words=q.split(" ");
+ const has=(...terms)=>terms.some(term=>words.includes(term));
+ const creator=has("who","whom","whose","creator","developer","maker","founder","developed","created","built","made") && has("you","your","ur","creator","developer","maker","founder","fol io","folio");
+ const modelQuestion=has("model","llm") && has("you","your","ur","which","what");
+ if(creator)return "Folio AI was developed by Oneil.";
+ if(modelQuestion)return "I am Folio AI, developed by Oneil. The selected underlying model is "+label+".";
+ return null;
 }
 async function submit(){
  const prompt=input.value.trim();if(!prompt||busy)return;
