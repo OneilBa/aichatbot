@@ -5,6 +5,11 @@ const main=document.querySelector("main"), home=main.innerHTML;
 const input=$("prompt-input"), send=$("send-prompt-btn"), model=$("model-select");
 const feedback=$("composer-feedback"), counter=$("char-counter");
 const key="folio-threads-v1";
+// Visible build marker to verify the correct script is loaded.
+const buildMarker=document.createElement("small");
+buildMarker.textContent="Folio build 4";
+buildMarker.style.cssText="position:fixed;bottom:2px;left:4px;z-index:9999;font:10px sans-serif;opacity:.65;pointer-events:none";
+document.body.appendChild(buildMarker);
 let threads=[], active=null, busy=false;
 try { const saved=JSON.parse(localStorage.getItem(key)||"[]"); if(Array.isArray(saved)) threads=saved.filter(t=>t && typeof t.id==="string" && Array.isArray(t.messages)); } catch {}
 function save(){try{localStorage.setItem(key,JSON.stringify(threads));}catch{feedback.textContent="Storage full";feedback.hidden=false;}}
