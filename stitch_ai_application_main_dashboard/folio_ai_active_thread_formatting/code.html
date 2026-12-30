@@ -1,0 +1,544 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Folio AI — Active Thread &amp; Formatting</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#1D4ED8',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#1E40AF',
+            'primary-soft': '#EFF6FF',
+            'on-primary-soft': '#1E3A8A',
+            'surface': '#F8FAFC',
+            'surface-container-lowest': '#FFFFFF',
+            'surface-container-low': '#F1F5F9',
+            'surface-container': '#E2E8F0',
+            'on-surface': '#0F172A',
+            'on-surface-variant': '#475569',
+            'outline': '#94A3B8',
+            'outline-variant': '#E2E8F0',
+            'success': '#047857',
+            'on-success': '#FFFFFF',
+            'code-bg': '#0F172A',
+            'code-surface': '#1E293B',
+            'code-text': '#F8FAFC',
+            'code-muted': '#CBD5E1',
+            'code-keyword': '#93C5FD',
+            'code-string': '#86EFAC',
+            'code-number': '#FDE68A',
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.025em', fontWeight: '700' }],
+            'h1': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '700' }],
+            'h2': ['18px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '700' }],
+            'h3': ['15px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+            'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '700' }],
+            'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0em', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+            'page-margin': '16px',
+          },
+          borderRadius: {
+            'lg': '8px',
+            'xl': '12px',
+            '2xl': '16px',
+            'full': '9999px',
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <!-- Root App Shell (390px mobile-first) -->
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto bg-surface border-x border-outline-variant relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Navigation Bar (Shell Parity with MainWorkspaceModern) -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-md">
+        <button id="nav-open-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer" class="inline-flex items-center justify-center w-9 h-9 bg-surface-container-low text-on-surface rounded-lg transition-colors duration-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-[20px]">menu</span>
+        </button>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-primary text-on-primary">
+            <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+          </span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Folio</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button id="model-badge-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-primary-soft text-on-primary-soft rounded-full font-label text-label-md hover:bg-surface-container transition-colors duration-state-change">
+          <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+          <span id="model-badge-label" data-design-text-token="label-md">Folio 3.5</span>
+        </button>
+
+        <button id="new-thread-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Start new thread" class="inline-flex items-center justify-center w-9 h-9 bg-surface-container-low text-on-surface rounded-lg transition-colors duration-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-[18px]">edit_square</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Thread Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg pb-48 flex flex-col gap-gutter-lg">
+
+      <!-- User Prompt Message -->
+      <section aria-label="User prompt" class="flex flex-col items-end gap-gutter-xs">
+        <div class="bg-primary text-on-primary rounded-2xl px-gutter-lg py-gutter-md max-w-[90%] shadow-sm">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+            Analyze the Q4 API latency spike and provide a Python retry wrapper with rollout steps.
+          </p>
+        </div>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant tabular-nums">You · 13:24</span>
+      </section>
+
+      <!-- Rich Formatted AI Response -->
+      <article aria-label="AI response" class="bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-sm p-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- Response Header -->
+        <div class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-primary-soft text-on-primary-soft">
+              <span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+            </span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Folio 3.5</span>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-surface-container-low rounded-full font-mono text-label-sm text-on-surface-variant">Deep Reason</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant tabular-nums">1.2s</span>
+        </div>
+
+        <!-- H1 Heading -->
+        <h1 data-design-text-token="h1" class="font-headline text-h1 text-on-surface text-balance">
+          Root Cause &amp; Mitigation Plan
+        </h1>
+
+        <!-- Body Paragraph with Bold, Italic, Underline, Strikethrough, Inline Code -->
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+          The latency spike originated from <strong class="font-semibold text-on-surface">connection pool exhaustion</strong> during peak ingestion, compounded by <em class="italic">unbounded client retries</em>. Rather than <span class="line-through text-on-surface-variant">increasing worker replicas</span>, enforce <span class="underline decoration-primary decoration-2 underline-offset-2">bounded exponential backoff</span> on <code class="font-mono text-mono-sm bg-surface-container-low px-1.5 py-0.5 rounded border border-outline-variant text-on-primary-soft">fetch_metrics()</code>.
+        </p>
+
+        <!-- H2 Heading + Bulleted List -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="h2" class="font-headline text-h2 text-on-surface">
+            1. Key Observations
+          </h2>
+          <ul class="list-disc pl-5 flex flex-col gap-gutter-xs font-body text-body-md text-on-surface">
+            <li><strong class="font-semibold">Pool saturation:</strong> 98% of DB connections held by idle webhook threads.</li>
+            <li><em class="italic">Retry storm:</em> Immediate retries tripled queue depth within 40 seconds.</li>
+            <li>Missing <code class="font-mono text-mono-sm bg-surface-container-low px-1.5 py-0.5 rounded border border-outline-variant text-on-primary-soft">timeout=5.0</code> guard on upstream calls.</li>
+          </ul>
+        </div>
+
+        <!-- H3 Heading + Code Block Environment with Copy Button -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h3 data-design-text-token="h3" class="font-headline text-h3 text-on-surface">
+            Recommended Retry Wrapper
+          </h3>
+
+          <div class="rounded-xl overflow-hidden border border-outline-variant bg-code-bg">
+            <!-- Code Header Bar -->
+            <div class="px-gutter-md py-gutter-sm bg-code-surface flex items-center justify-between gap-gutter-sm border-b border-outline">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-code-keyword">python</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-code-muted">retry_client.py</span>
+              </div>
+              <button type="button" class="copy-code-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-lg bg-code-bg text-code-text hover:bg-primary transition-colors duration-state-change font-label text-label-md" data-code="import time
+import random
+
+def fetch_with_backoff(fn, max_retries=3):
+    for attempt in range(max_retries):
+        try:
+            return fn(timeout=5.0)
+        except TimeoutError:
+            delay = (2 ** attempt) + random.uniform(0, 0.3)
+            time.sleep(delay)">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
+                <span class="copy-label" data-design-text-token="label-md">Copy</span>
+              </button>
+            </div>
+
+            <!-- Code Content -->
+            <pre class="p-gutter-md overflow-x-auto font-mono text-mono-sm text-code-text leading-relaxed"><code><span class="text-code-keyword">import</span> time, random
+
+<span class="text-code-keyword">def</span> <span class="text-code-string">fetch_with_backoff</span>(fn, max_retries=<span class="text-code-number">3</span>):
+    <span class="text-code-keyword">for</span> attempt <span class="text-code-keyword">in</span> <span class="text-code-string">range</span>(max_retries):
+        <span class="text-code-keyword">try</span>:
+            <span class="text-code-keyword">return</span> fn(timeout=<span class="text-code-number">5.0</span>)
+        <span class="text-code-keyword">except</span> TimeoutError:
+            delay = (<span class="text-code-number">2</span> ** attempt) + random.uniform(<span class="text-code-number">0</span>, <span class="text-code-number">0.3</span>)
+            time.sleep(delay)</code></pre>
+          </div>
+        </div>
+
+        <!-- Blockquote / Callout -->
+        <blockquote class="bg-primary-soft border border-outline-variant rounded-xl p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5" aria-hidden="true">format_quote</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-primary-soft text-pretty">
+            <strong class="font-semibold">Note:</strong> Adding jitter (<code class="font-mono text-mono-sm">0–300ms</code>) prevents synchronized client retries from hitting the database simultaneously.
+          </p>
+        </blockquote>
+
+        <!-- H2 Heading + Numbered List -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="h2" class="font-headline text-h2 text-on-surface">
+            2. Rollout Checklist
+          </h2>
+          <ol class="list-decimal pl-5 flex flex-col gap-gutter-xs font-body text-body-md text-on-surface tabular-nums">
+            <li>Deploy <code class="font-mono text-mono-sm bg-surface-container-low px-1.5 py-0.5 rounded border border-outline-variant text-on-primary-soft">retry_client.py</code> to staging with <span class="font-semibold">max_retries=3</span>.</li>
+            <li>Confirm p99 latency stays under <span class="underline decoration-primary decoration-2 underline-offset-2">180ms</span> for 24 hours.</li>
+            <li>Promote feature flag across 10% → 100% production traffic.</li>
+          </ol>
+        </div>
+
+        <!-- Compact Structured Metrics Table -->
+        <div class="border border-outline-variant rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-container-low border-b border-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Metric</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Before</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Target</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant font-mono text-mono-sm tabular-nums">
+              <tr>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">p99 Latency</td>
+                <td class="px-gutter-md py-gutter-sm text-on-surface-variant">1,420ms</td>
+                <td class="px-gutter-md py-gutter-sm text-success font-semibold">145ms</td>
+              </tr>
+              <tr>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">Error Rate</td>
+                <td class="px-gutter-md py-gutter-sm text-on-surface-variant">4.80%</td>
+                <td class="px-gutter-md py-gutter-sm text-success font-semibold">0.02%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Response Action Bar -->
+        <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" id="copy-response-btn" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-md">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+              <span id="copy-response-label" data-design-text-token="label-md">Copy</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-md">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-md">Regenerate</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" aria-label="Helpful response" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]">thumb_up</span>
+            </button>
+            <button type="button" aria-label="Unhelpful response" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]">thumb_down</span>
+            </button>
+          </div>
+        </div>
+
+      </article>
+
+    </main>
+
+    <!-- Anchored Bottom Text-Only Input Composer (Shell Parity) -->
+    <footer class="fixed bottom-0 inset-x-0 z-10 max-w-md mx-auto bg-surface border-t border-x border-outline-variant px-page-margin pt-gutter-sm pb-gutter-md">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-sm p-gutter-md flex flex-col gap-gutter-sm focus-within:border-primary transition-colors duration-state-change">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <button id="reasoning-toggle" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-surface-container-low rounded-full font-label text-label-md text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">psychology</span>
+              <span id="reasoning-label" data-design-text-token="label-md">Deep Reason</span>
+            </button>
+            <span id="composer-feedback" data-design-text-token="label-sm" class="font-mono text-label-sm text-success" hidden>Prompt queued</span>
+          </div>
+
+          <span id="char-counter" data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant tabular-nums">
+            0 / 4,000
+          </span>
+        </div>
+
+        <label for="prompt-input" class="sr-only">Enter your follow-up prompt</label>
+        <textarea id="prompt-input" rows="2" maxlength="4000" placeholder="Ask a follow-up, type / for commands, or @ for context..." class="w-full p-0 bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 font-body text-body-md resize-none focus:ring-0 focus:outline-none"></textarea>
+
+        <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" id="slash-cmd-btn" aria-label="Insert slash command" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-surface-container-low rounded-lg font-mono text-label-sm text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">/ Command</span>
+            </button>
+            <button type="button" id="context-tag-btn" aria-label="Insert context reference" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-surface-container-low rounded-lg font-mono text-label-sm text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">@ Context</span>
+            </button>
+            <button type="button" id="clear-input-btn" aria-label="Clear prompt input" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">backspace</span>
+            </button>
+          </div>
+
+          <button id="send-prompt-btn" data-component-id="button-icon-primary" data-component-type="button" data-component-variant="icon" type="button" aria-label="Send prompt" class="inline-flex items-center justify-center w-9 h-9 bg-primary text-on-primary rounded-xl transition-colors duration-state-change hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Slide-Over Navigation Menu Drawer (Shell Parity) -->
+    <div id="nav-backdrop" class="fixed inset-0 z-30 bg-on-surface/40" hidden></div>
+
+    <aside id="nav-drawer" aria-label="Main navigation menu" class="fixed top-0 left-0 bottom-0 z-40 w-[308px] max-w-[85vw] min-h-[884px] bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between" hidden data-stitch-vh="min-h-[884px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+            </span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Folio</span>
+          </div>
+          <button id="nav-close-btn" type="button" aria-label="Close navigation menu" class="inline-flex items-center justify-center w-9 h-9 bg-surface-container-low text-on-surface rounded-lg hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        <div class="p-gutter-lg border-b border-outline-variant flex flex-col gap-gutter-md">
+          <button id="drawer-new-thread-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm bg-primary text-on-primary rounded-xl font-label text-label-lg transition-colors duration-state-change hover:bg-primary-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">New thread</span>
+          </button>
+
+          <label class="flex flex-col gap-gutter-xs w-full">
+            <span class="sr-only">Search threads</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-gutter-md pointer-events-none">search</span>
+              <input type="search" placeholder="Search threads..." class="w-full pl-9 pr-gutter-md py-gutter-sm bg-surface-container-low text-on-surface placeholder:text-on-surface-variant border border-outline-variant rounded-lg font-body text-body-md focus:border-primary focus:ring-0 focus:outline-none">
+            </div>
+          </label>
+        </div>
+
+        <nav aria-label="Primary sections" class="p-gutter-sm border-b border-outline-variant">
+          <ul class="flex flex-col gap-gutter-xs">
+            <li>
+              <a href="#workspace" aria-current="page" class="nav-link flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-lg bg-primary-soft text-on-primary-soft font-semibold">
+                <div class="flex items-center gap-gutter-md">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Workspace</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm">Active</span>
+              </a>
+            </li>
+            <li>
+              <a href="#history" class="nav-link flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-md">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">history</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Thread history</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant tabular-nums">14</span>
+              </a>
+            </li>
+            <li>
+              <a href="#prompts" class="nav-link flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-md">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">bookmarks</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Prompt library</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant tabular-nums">8</span>
+              </a>
+            </li>
+            <li>
+              <a href="#sources" class="nav-link flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-md">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">folder_open</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Context sources</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant tabular-nums">3</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="border-t border-outline-variant bg-surface-container-low p-gutter-lg flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-md">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md">EV</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Elena Vance</span>
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">Research Analyst</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Workspace settings" class="inline-flex items-center justify-center w-9 h-9 bg-surface-container-lowest text-on-surface border border-outline-variant rounded-lg hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]">settings</span>
+        </button>
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    (function () {
+      var navDrawer = document.getElementById('nav-drawer');
+      var navBackdrop = document.getElementById('nav-backdrop');
+      var navOpenBtn = document.getElementById('nav-open-btn');
+      var navCloseBtn = document.getElementById('nav-close-btn');
+      var promptInput = document.getElementById('prompt-input');
+      var charCounter = document.getElementById('char-counter');
+      var sendBtn = document.getElementById('send-prompt-btn');
+      var clearBtn = document.getElementById('clear-input-btn');
+      var slashBtn = document.getElementById('slash-cmd-btn');
+      var contextBtn = document.getElementById('context-tag-btn');
+      var reasoningToggle = document.getElementById('reasoning-toggle');
+      var reasoningLabel = document.getElementById('reasoning-label');
+      var composerFeedback = document.getElementById('composer-feedback');
+      var newThreadBtn = document.getElementById('new-thread-btn');
+      var drawerNewThreadBtn = document.getElementById('drawer-new-thread-btn');
+
+      function openDrawer() {
+        navDrawer.hidden = false;
+        navBackdrop.hidden = false;
+        navOpenBtn.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeDrawer() {
+        navDrawer.hidden = true;
+        navBackdrop.hidden = true;
+        navOpenBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      function updateCounter() {
+        charCounter.textContent = promptInput.value.length.toLocaleString() + ' / 4,000';
+      }
+
+      navOpenBtn.addEventListener('click', openDrawer);
+      navCloseBtn.addEventListener('click', closeDrawer);
+      navBackdrop.addEventListener('click', closeDrawer);
+
+      document.querySelectorAll('.nav-link').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          closeDrawer();
+        });
+      });
+
+      document.querySelectorAll('.copy-code-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var code = btn.getAttribute('data-code') || '';
+          var label = btn.querySelector('.copy-label');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).catch(function () {});
+          }
+          if (label) {
+            label.textContent = 'Copied';
+            setTimeout(function () {
+              label.textContent = 'Copy';
+            }, 1500);
+          }
+        });
+      });
+
+      var copyRespBtn = document.getElementById('copy-response-btn');
+      var copyRespLabel = document.getElementById('copy-response-label');
+      if (copyRespBtn && copyRespLabel) {
+        copyRespBtn.addEventListener('click', function () {
+          copyRespLabel.textContent = 'Copied';
+          setTimeout(function () {
+            copyRespLabel.textContent = 'Copy';
+          }, 1500);
+        });
+      }
+
+      slashBtn.addEventListener('click', function () {
+        promptInput.value = (promptInput.value ? promptInput.value + ' ' : '') + '/summarize ';
+        updateCounter();
+        promptInput.focus();
+      });
+
+      contextBtn.addEventListener('click', function () {
+        promptInput.value = (promptInput.value ? promptInput.value + ' ' : '') + '@Q4-Filings ';
+        updateCounter();
+        promptInput.focus();
+      });
+
+      clearBtn.addEventListener('click', function () {
+        promptInput.value = '';
+        composerFeedback.hidden = true;
+        updateCounter();
+        promptInput.focus();
+      });
+
+      reasoningToggle.addEventListener('click', function () {
+        reasoningLabel.textContent = reasoningLabel.textContent === 'Deep Reason' ? 'Fast Draft' : 'Deep Reason';
+      });
+
+      function resetForNewThread() {
+        promptInput.value = '';
+        composerFeedback.hidden = true;
+        updateCounter();
+        closeDrawer();
+        promptInput.focus();
+      }
+
+      newThreadBtn.addEventListener('click', resetForNewThread);
+      drawerNewThreadBtn.addEventListener('click', resetForNewThread);
+
+      promptInput.addEventListener('input', function () {
+        composerFeedback.hidden = true;
+        updateCounter();
+      });
+
+      sendBtn.addEventListener('click', function () {
+        if (!promptInput.value.trim()) {
+          promptInput.focus();
+          return;
+        }
+        composerFeedback.hidden = false;
+        promptInput.value = '';
+        updateCounter();
+      });
+    })();
+  </script>
+
+
+</body></html>
