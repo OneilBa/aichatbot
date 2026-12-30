@@ -7,7 +7,7 @@ const feedback=$("composer-feedback"), counter=$("char-counter");
 const key="folio-threads-v1";
 // Visible build marker to verify the correct script is loaded.
 const buildMarker=document.createElement("small");
-buildMarker.textContent="Folio build 12";
+buildMarker.textContent="Folio build 13";
 buildMarker.style.cssText="position:fixed;bottom:2px;left:4px;z-index:9999;font:10px sans-serif;opacity:.65;pointer-events:none";
 document.body.appendChild(buildMarker);
 let threads=[], active=null, busy=false;
@@ -57,6 +57,40 @@ function render(){
 function bindStarters(){main.querySelectorAll(".prompt-starter").forEach(b=>b.onclick=()=>{input.value=b.dataset.prompt||"";count();input.focus();});}
 function fresh(){if(busy)return;active=null;input.value="";count();feedback.hidden=true;close();render();input.focus();}
 // Local memory: editable, opt-in, stored only in this browser.
+// Response preferences are local to this browser and applied to every new AI reply.
+const styleKey="folio-response-style-v1";
+const defaults={emoji:"minimal",tone:"balanced",length:"balanced"};
+let style={...defaults};
+const choices={emoji:["off","minimal","medium","maximal"],tone:["balanced","calm","friendly","professional","enthusiastic","direct","creative"],length:["concise","balanced","detailed"]};
+try{const saved=JSON.parse(localStorage.getItem(styleKey)||"{}");for(const k of Object.keys(defaults))if(choices[k].includes(saved[k]))style[k]=saved[k];}catch{}
+const styleButton=el("button","w-full text-left p-3 rounded-lg hover:bg-surface-container","Response settings");
+styleButton.type="button";$("home-btn").after(styleButton);
+const styleDialog=document.createElement("dialog");
+styleDialog.style.cssText="width:min(92vw,520px);max-height:85vh;overflow:auto;border:1px solid #94a3b8;border-radius:24px;padding:24px;background:#fff;color:#0f172a;z-index:100";
+styleDialog.innerHTML='<h2 style="font-size:24px;font-weight:700;margin-bottom:6px">Response settings</h2><p style="color:#64748b;margin-bottom:20px">Customize how Folio AI replies. Changes apply to new responses.</p><div id="style-fields"></div><p id="style-status" role="status" style="font-size:13px;color:#475569"></p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px"><button type="button" id="style-reset">Reset defaults</button><button type="button" id="style-cancel">Cancel</button><button type="button" id="style-save">Save</button></div>';
+document.body.append(styleDialog);
+const fields=$("style-fields");
+for(const [k,label,desc] of [["emoji","Emoji frequency","How often emojis appear"],["tone","Response tone","The personality of the reply"],["length","Response length","How much detail to include"]]){
+ const wrap=el("div");wrap.style.cssText="margin:0 0 16px";
+ const lab=el("label","",label);lab.htmlFor="style-"+k;lab.style.cssText="display:block;font-weight:600;margin-bottom:4px";
+ const help=el("p","",desc);help.style.cssText="font-size:13px;color:#64748b;margin-bottom:6px";
+ const sel=el("select");sel.id="style-"+k;sel.style.cssText="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#f8fafc;color:#0f172a";
+ for(const v of choices[k]){const o=el("option","",v[0].toUpperCase()+v.slice(1));o.value=v;sel.append(o);}
+ wrap.append(lab,help,sel);fields.append(wrap);
+}
+for(const b of styleDialog.querySelectorAll("button"))b.style.cssText="padding:8px 14px;border:1px solid #cbd5e1;border-radius:10px;cursor:pointer";
+$("style-save").style.cssText+=";background:#1d4ed8;color:white";
+function fillStyle(v){for(const k of Object.keys(defaults))$("style-"+k).value=v[k];}
+styleButton.onclick=()=>{close();fillStyle(style);$("style-status").textContent="";styleDialog.showModal();};
+$("style-cancel").onclick=()=>styleDialog.close();
+$("style-reset").onclick=()=>{fillStyle(defaults);$("style-status").textContent="Defaults selected. Save to apply.";};
+$("style-save").onclick=()=>{const next={};for(const k of Object.keys(defaults)){const v=$("style-"+k).value;next[k]=choices[k].includes(v)?v:defaults[k];}try{localStorage.setItem(styleKey,JSON.stringify(next));style=next;styleDialog.close();}catch{$("style-status").textContent="Could not save settings in browser storage.";}};
+function responseStyle(){
+ const emoji={off:"Do not use emojis in replies.",minimal:"Use emojis sparingly, only when appropriate.",medium:"Use a moderate number of relevant emojis.",maximal:"Use expressive emojis frequently where appropriate, without sacrificing clarity."};
+ const tone={balanced:"Use a balanced, helpful tone.",calm:"Use a calm, reassuring and measured tone.",friendly:"Use a warm, friendly and approachable tone.",professional:"Use a polished, professional tone.",enthusiastic:"Use an energetic, enthusiastic tone.",direct:"Be direct, clear and to the point.",creative:"Use an imaginative, creative tone."};
+ const length={concise:"Keep replies concise.",balanced:"Use a balanced level of detail.",detailed:"Give thorough explanations with useful detail."};
+ return "User response preferences: "+[emoji[style.emoji],tone[style.tone],length[style.length],"Follow these preferences when appropriate; prioritize accuracy, safety and the user's explicit request."].join(" ");
+}
 const memoryKey="folio-memory-v1";
 let memory={notes:"",enabled:true};
 try{const v=JSON.parse(localStorage.getItem(memoryKey)||"{}");memory={notes:typeof v.notes==="string"?v.notes.slice(0,6000):"",enabled:v.enabled!==false};}catch{}
@@ -175,7 +209,7 @@ async function submit(){
   }
   if(localAnswer){t.messages.push({role:"assistant",content:localAnswer,label});save();render();return;}
   const opts={};if(model.value)opts.model=model.value;
-  const res=await puter.ai.chat([{role:"system",content:"You are Folio AI, an application developed by Oneil. Only when explicitly asked about your application identity or developer, identify Folio AI and Oneil. Answer all other questions normally and helpfully. Do not claim Oneil trained the underlying model. The selected model is "+label+"."},...([memoryContext()].filter(Boolean)),...previous,{role:"user",content:prompt}],opts);
+  const res=await puter.ai.chat([{role:"system",content:"You are Folio AI, an application developed by Oneil. Only when explicitly asked about your application identity or developer, identify Folio AI and Oneil. Answer all other questions normally and helpfully. Do not claim Oneil trained the underlying model. The selected model is "+label+". "+responseStyle()+"."},...([memoryContext()].filter(Boolean)),...previous,{role:"user",content:prompt}],opts);
   const raw=res?.message?.content??res?.text??res;
   const answer=typeof raw==="string"?raw:JSON.stringify(raw,null,2);
   if(!answer)throw new Error("Empty response");
