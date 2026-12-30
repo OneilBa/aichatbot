@@ -7,7 +7,7 @@ const feedback=$("composer-feedback"), counter=$("char-counter");
 const key="folio-threads-v1";
 // Visible build marker to verify the correct script is loaded.
 const buildMarker=document.createElement("small");
-buildMarker.textContent="Folio build 13";
+buildMarker.textContent="Folio build 14";
 buildMarker.style.cssText="position:fixed;bottom:2px;left:4px;z-index:9999;font:10px sans-serif;opacity:.65;pointer-events:none";
 document.body.appendChild(buildMarker);
 let threads=[], active=null, busy=false;
@@ -38,14 +38,44 @@ function renderList(){
  if(!list.children.length)list.append(el("p","text-label-sm text-on-surface-variant","No saved threads."));
 }
 function addUser(text){const s=el("section","flex flex-col items-end gap-gutter-xs");s.append(el("div","bg-primary text-on-primary rounded-2xl px-gutter-lg py-gutter-md max-w-[90%] shadow-sm whitespace-pre-wrap",text));main.append(s);}
+// Accessible waiting indicator and progressive display of completed responses.
+const motionStyle=document.createElement("style");
+motionStyle.textContent=`
+.folio-thinking{display:flex;align-items:center;gap:10px;min-height:30px;color:#64748b;font-size:14px}
+.folio-thinking-orb{width:22px;height:22px;border-radius:50%;background:conic-gradient(#2563eb,#8b5cf6,#60a5fa,#2563eb);animation:folio-spin 1.5s linear infinite;box-shadow:0 0 12px #6366f144;position:relative}
+.folio-thinking-orb:after{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff}
+.folio-thinking-dots{display:inline-flex;gap:3px;align-items:center}
+.folio-thinking-dots i{width:5px;height:5px;border-radius:50%;background:#64748b;animation:folio-pulse 1s ease-in-out infinite}
+.folio-thinking-dots i:nth-child(2){animation-delay:.15s}.folio-thinking-dots i:nth-child(3){animation-delay:.3s}
+@keyframes folio-spin{to{transform:rotate(360deg)}}@keyframes folio-pulse{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.folio-caret{display:inline-block;width:7px;height:1em;border-radius:3px;background:#6366f1;vertical-align:middle;animation:folio-pulse 1s infinite}
+@media(prefers-reduced-motion:reduce){.folio-thinking-orb,.folio-thinking-dots i,.folio-caret{animation:none}}
+`;document.head.append(motionStyle);
 function addAI(text, label){
  const a=el("article","bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-sm p-gutter-lg flex flex-col gap-gutter-lg");
  a.append(el("div","font-label text-label-lg text-primary pb-gutter-md border-b border-outline-variant","✦ "+label));
  const c=el("div","ai-content text-on-surface");
- if(text===null)c.textContent="Thinking…";
- else if(window.marked && window.DOMPurify){c.innerHTML=DOMPurify.sanitize(marked.parse(text),{USE_PROFILES:{html:true}});c.querySelectorAll("pre").forEach(p=>{const b=el("button","text-label-sm text-primary","Copy code");b.type="button";b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent="Copied";}catch{b.textContent="Copy failed";}};p.after(b);});}
- else c.textContent=text;
+ if(text===null){
+  c.classList.add("folio-thinking");c.setAttribute("role","status");c.setAttribute("aria-label","AI is responding");
+  c.append(el("span","folio-thinking-orb"),el("span","","Thinking"));
+  const dots=el("span","folio-thinking-dots");dots.setAttribute("aria-hidden","true");for(let i=0;i<3;i++)dots.append(el("i"));c.append(dots);
+ }else if(window.marked && window.DOMPurify){
+  c.innerHTML=DOMPurify.sanitize(marked.parse(text),{USE_PROFILES:{html:true}});
+  c.querySelectorAll("pre").forEach(p=>{const b=el("button","text-label-sm text-primary","Copy code");b.type="button";b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent="Copied";}catch{b.textContent="Copy failed";}};p.after(b);});
+ }else c.textContent=text;
  a.append(c);main.append(a);return c;
+}
+// Reveal plain text safely, then render the full sanitized Markdown once complete.
+// This is a display animation, not network token streaming.
+async function revealReply(text,label){
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(reduced||!text){render();return;}
+ const t=threads.find(x=>x.id===active);if(!t){render();return;}
+ const box=addAI(null,label);box.className="ai-content text-on-surface";box.removeAttribute("role");box.removeAttribute("aria-label");
+ const body=el("span");body.style.whiteSpace="pre-wrap";const caret=el("span","folio-caret");caret.setAttribute("aria-hidden","true");box.replaceChildren(body,caret);
+ const chars=Array.from(text),step=Math.max(2,Math.ceil(chars.length/100));
+ for(let i=step;i<chars.length;i+=step){body.textContent=chars.slice(0,i).join("");await new Promise(r=>setTimeout(r,18));}
+ render();
 }
 function render(){
  const t=threads.find(t=>t.id===active);
@@ -213,7 +243,7 @@ async function submit(){
   const raw=res?.message?.content??res?.text??res;
   const answer=typeof raw==="string"?raw:JSON.stringify(raw,null,2);
   if(!answer)throw new Error("Empty response");
-  t.messages.push({role:"assistant",content:answer,label});save();render();
+  t.messages.push({role:"assistant",content:answer,label});save();main.replaceChildren();for(const m of t.messages.slice(0,-1)){if(m.role==="user")addUser(m.content);else if(m.role==="assistant")addAI(m.content,m.label||"Folio AI");}await revealReply(answer,label);
   if(memory.enabled)await curateMemory(prompt,titleModel);
   
  }catch(e){
