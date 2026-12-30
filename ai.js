@@ -40,18 +40,31 @@ function render(){
 }
 function bindStarters(){main.querySelectorAll(".prompt-starter").forEach(b=>b.onclick=()=>{input.value=b.dataset.prompt||"";count();input.focus();});}
 function fresh(){if(busy)return;active=null;input.value="";count();feedback.hidden=true;close();render();input.focus();}
+// Local app identity: answer creator/model questions without an API request.
+function identityReply(prompt, label){
+ const q=prompt.toLowerCase().replace(/[’']/g,"").trim();
+ const asksCreator=/\\b(who|which person)\\b.*\\b(develop(?:ed|er)?|creat(?:ed|or)?|built|made|build|make|behind)\\b/.test(q)
+  || /\\b(your|the)\\s+(developer|creator|maker|founder)\\b/.test(q);
+ const asksModel=/\\b(which|what)\\s+(ai\\s+|language\\s+|llm\\s+)?model\\b/.test(q)
+  || /\\b(are you|you are)\\s+(gpt|llama|claude|gemini)\\b/.test(q);
+ if(asksCreator) return "Folio AI was developed by Oneil.";
+ if(asksModel) return "I’m Folio AI, an application developed by Oneil. The selected AI model is "+label+", provided through Puter.js.";
+ return null;
+}
 async function submit(){
  const prompt=input.value.trim();if(!prompt||busy)return;
- if(!window.puter){feedback.textContent="Puter.js failed to load. Check your connection.";feedback.hidden=false;return;}
+ if(!window.puter && !identityReply(prompt,model.options[model.selectedIndex].text)){feedback.textContent="Puter.js failed to load. Check your connection.";feedback.hidden=false;return;}
  busy=true;send.disabled=true;model.disabled=true;
  const label=model.options[model.selectedIndex].text;
  let t=threads.find(t=>t.id===active);
  if(!t){t={id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2),title:prompt.slice(0,48),messages:[]};threads.unshift(t);active=t.id;}
+ const localAnswer=identityReply(prompt,label);
  const previous=t.messages.map(m=>({role:m.role,content:m.content}));
  t.messages.push({role:"user",content:prompt});
  input.value="";count();feedback.hidden=true;render();
  const box=addAI(null,label);scroll();
  try{
+  if(localAnswer){t.messages.push({role:"assistant",content:localAnswer,label});save();render();return;}
   const opts={};if(model.value)opts.model=model.value;
   const res=await puter.ai.chat([...previous,{role:"user",content:prompt}],opts);
   const raw=res?.message?.content??res?.text??res;
