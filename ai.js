@@ -7,7 +7,7 @@ const feedback=$("composer-feedback"), counter=$("char-counter");
 const key="folio-threads-v1";
 // Visible build marker to verify the correct script is loaded.
 const buildMarker=document.createElement("small");
-buildMarker.textContent="Folio build 14";
+buildMarker.textContent="Folio build 15";
 buildMarker.style.cssText="position:fixed;bottom:2px;left:4px;z-index:9999;font:10px sans-serif;opacity:.65;pointer-events:none";
 document.body.appendChild(buildMarker);
 let threads=[], active=null, busy=false;
@@ -48,8 +48,16 @@ motionStyle.textContent=`
 .folio-thinking-dots i{width:5px;height:5px;border-radius:50%;background:#64748b;animation:folio-pulse 1s ease-in-out infinite}
 .folio-thinking-dots i:nth-child(2){animation-delay:.15s}.folio-thinking-dots i:nth-child(3){animation-delay:.3s}
 @keyframes folio-spin{to{transform:rotate(360deg)}}@keyframes folio-pulse{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.folio-memory-event{display:flex;align-items:center;gap:12px;align-self:flex-start;max-width:100%;padding:10px 15px;border:1px solid #818cf855;border-radius:16px;background:linear-gradient(115deg,rgba(99,102,241,.12),rgba(14,165,233,.06));color:inherit;box-shadow:0 4px 18px #6366f112}
+.folio-memory-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#0ea5e9);color:white;box-shadow:0 3px 10px #6366f144}
+.folio-memory-icon svg{width:23px;height:23px}.folio-memory-copy{display:flex;flex-direction:column;gap:2px}.folio-memory-copy strong{font-size:14px;line-height:1.3}.folio-memory-copy small{font-size:12px;opacity:.75}
+.folio-memory-check{width:17px;height:17px;color:#16a34a;margin-left:5px}.folio-memory-check svg{width:100%;height:100%}
+.folio-memory-enter{animation:folio-memory-in .45s cubic-bezier(.2,.8,.2,1) both}
+.folio-memory-enter .folio-memory-icon{animation:folio-memory-glow .7s ease-out}
+@keyframes folio-memory-in{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes folio-memory-glow{0%{box-shadow:0 0 0 0 #818cf899}100%{box-shadow:0 0 0 10px #818cf800}}
 .folio-caret{display:inline-block;width:7px;height:1em;border-radius:3px;background:#6366f1;vertical-align:middle;animation:folio-pulse 1s infinite}
-@media(prefers-reduced-motion:reduce){.folio-thinking-orb,.folio-thinking-dots i,.folio-caret{animation:none}}
+@media(prefers-reduced-motion:reduce){.folio-thinking-orb,.folio-thinking-dots i,.folio-caret,.folio-memory-enter,.folio-memory-enter .folio-memory-icon{animation:none}}
 `;document.head.append(motionStyle);
 function addAI(text, label){
  const a=el("article","bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-sm p-gutter-lg flex flex-col gap-gutter-lg");
@@ -77,11 +85,30 @@ async function revealReply(text,label){
  for(let i=step;i<chars.length;i+=step){body.textContent=chars.slice(0,i).join("");await new Promise(r=>setTimeout(r,18));}
  render();
 }
+// Persistent, accessible memory activity cards. Only show after storage succeeds.
+function addMemoryEvent(event, animate=false){
+ const card=el("div","folio-memory-event"+(animate?" folio-memory-enter":""));
+ card.setAttribute("role","status");
+ const icon=el("span","folio-memory-icon");
+ icon.setAttribute("aria-hidden","true");
+ icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5a3 3 0 0 0-5 2.3 3.2 3.2 0 0 0-1 5.5 3.2 3.2 0 0 0 2.8 4.5A3.1 3.1 0 0 0 12 19V6a3 3 0 0 0-3-3z"/><path d="M15 5.5a3 3 0 0 1 5 2.3 3.2 3.2 0 0 1 1 5.5 3.2 3.2 0 0 1-2.8 4.5A3.1 3.1 0 0 1 12 19M7 9c0 1.5 1 2.5 2.5 2.5M17 9c0 1.5-1 2.5-2.5 2.5M7 16c.5-1 1.3-1.5 2.5-1.5M17 16c-.5-1-1.3-1.5-2.5-1.5"/></svg>';
+ const content=el("span","folio-memory-copy");
+ content.append(el("strong","","Memory updated"),el("small","",event.detail||"Your memory was updated."));
+ card.append(icon,content);
+ const check=el("span","folio-memory-check");check.setAttribute("aria-hidden","true");
+ check.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
+ card.append(check);main.append(card);
+}
+function recordMemoryEvent(t,result){
+ if(!result||result.status!=="updated")return;
+ const detail=result.added&&result.removed?"Memory notes changed.":result.added?"New memory saved.":result.removed?"Memory notes removed or revised.":"Your memory was updated.";
+ const event={role:"memory",detail};t.messages.push(event);save();addMemoryEvent(event,true);
+}
 function render(){
  const t=threads.find(t=>t.id===active);
  main.replaceChildren();
  if(!t){main.innerHTML=home;bindStarters();}
- else for(const m of t.messages){if(m.role==="user")addUser(m.content);else if(m.role==="assistant")addAI(m.content,m.label||"Folio AI");}
+ else for(const m of t.messages){if(m.role==="user")addUser(m.content);else if(m.role==="assistant")addAI(m.content,m.label||"Folio AI");else if(m.role==="memory")addMemoryEvent(m);}
  renderList();
 }
 function bindStarters(){main.querySelectorAll(".prompt-starter").forEach(b=>b.onclick=()=>{input.value=b.dataset.prompt||"";count();input.focus();});}
@@ -183,7 +210,7 @@ async function curateMemoryNow(prompt,modelValue){
   if(updated.length>6000)return "full";
   const old=memory;memory={...memory,notes:updated};
   if(!saveMemory()){memory=old;return "unavailable";}
-  return "updated";
+  return {status:"updated", added:unique.filter(n=>!notes.includes(n)).length, removed:notes.filter(n=>!unique.includes(n)).length};
  }catch{return "unavailable";}
 }
 // Local app identity: answer creator/model questions without an API request.
@@ -226,7 +253,7 @@ async function submit(){
  const titleModel=model.value;
  const requestedMemory=rememberRequest(prompt);
  const localAnswer=identityReply(prompt,label);
- const previous=t.messages.map(m=>({role:m.role,content:m.content}));
+ const previous=t.messages.filter(m=>m.role==="user"||m.role==="assistant").map(m=>({role:m.role,content:m.content}));
  t.messages.push({role:"user",content:prompt});
  input.value="";count();feedback.hidden=true;render();
  const box=addAI(null,label);scroll();
@@ -234,7 +261,8 @@ async function submit(){
  try{
   if(requestedMemory && memory.enabled){
    const status=await curateMemory(prompt,titleModel);
-   const msg=status==="updated"?"Memory updated.":status==="full"?"Memory is full. Please edit your notes.":status==="unavailable"?"Could not save memory right now.":"No suitable new memory was saved.";
+   if(status?.status==="updated"){render();recordMemoryEvent(t,status);return;}
+   const msg=status==="full"?"Memory is full. Please edit your notes.":status==="unavailable"?"Could not save memory right now.":"No suitable new memory was saved.";
    t.messages.push({role:"assistant",content:msg,label});save();render();return;
   }
   if(localAnswer){t.messages.push({role:"assistant",content:localAnswer,label});save();render();return;}
@@ -244,7 +272,7 @@ async function submit(){
   const answer=typeof raw==="string"?raw:JSON.stringify(raw,null,2);
   if(!answer)throw new Error("Empty response");
   t.messages.push({role:"assistant",content:answer,label});save();main.replaceChildren();for(const m of t.messages.slice(0,-1)){if(m.role==="user")addUser(m.content);else if(m.role==="assistant")addAI(m.content,m.label||"Folio AI");}await revealReply(answer,label);
-  if(memory.enabled)await curateMemory(prompt,titleModel);
+  if(memory.enabled){const result=await curateMemory(prompt,titleModel);recordMemoryEvent(t,result);}
   
  }catch(e){
   t.messages.pop();if(!t.messages.length){threads=threads.filter(x=>x!==t);active=null;}
