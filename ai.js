@@ -5,9 +5,36 @@ const main=document.querySelector("main"), home=main.innerHTML;
 const input=$("prompt-input"), send=$("send-prompt-btn"), model=$("model-select");
 const feedback=$("composer-feedback"), counter=$("char-counter");
 const key="folio-threads-v1";
+// Load the SDK on demand and allow a fresh attempt after a network failure.
+let sdkLoading=null;
+function errorText(e){
+ if(typeof e==="string")return e;
+ if(!e)return "Unknown error";
+ if(e instanceof Error)return e.message;
+ if(typeof e.message==="string")return e.message;
+ if(e.error && e.error!==e)return errorText(e.error);
+ if(typeof e.status==="number")return "HTTP "+e.status+(e.statusText?" "+e.statusText:"");
+ try{const j=JSON.stringify(e);return j&&j!=="{}"?j:"The AI service returned an unspecified error.";}catch{return "The AI service returned an unspecified error.";}
+}
+function loadPuter(){
+ if(window.puter?.ai?.chat)return Promise.resolve(window.puter);
+ if(sdkLoading)return sdkLoading;
+ sdkLoading=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://js.puter.com/v2/";script.async=true;
+  let done=false;
+  const finish=(err)=>{if(done)return;done=true;clearTimeout(timer);script.onload=null;script.onerror=null;
+   if(err){script.remove();reject(err);}else resolve(window.puter);};
+  const timer=setTimeout(()=>finish(new Error("Puter.js loading timed out. Check your connection and retry.")),20000);
+  script.onload=()=>finish(window.puter?.ai?.chat?null:new Error("Puter.js loaded but its AI API is unavailable."));
+  script.onerror=()=>finish(new Error("Could not load Puter.js from js.puter.com. Check your connection or browser extensions and retry."));
+  document.head.append(script);
+ }).finally(()=>{sdkLoading=null;});
+ return sdkLoading;
+}
 // Visible build marker to verify the correct script is loaded.
 const buildMarker=document.createElement("small");
-buildMarker.textContent="Folio build 16";
+buildMarker.textContent="Folio build 17";
 buildMarker.style.cssText="position:fixed;bottom:2px;left:4px;z-index:9999;font:10px sans-serif;opacity:.65;pointer-events:none";
 document.body.appendChild(buildMarker);
 let threads=[], active=null, busy=false;
@@ -250,7 +277,7 @@ async function chatWithTimeout(messages,opts){
 }
 async function submit(){
  const prompt=input.value.trim();if(!prompt||busy)return;
- if(!window.puter?.ai?.chat && !identityReply(prompt,model.options[model.selectedIndex].text)){feedback.textContent="Puter.js failed to load. Check your connection.";feedback.hidden=false;return;}
+ 
  busy=true;send.disabled=true;model.disabled=true;
  const label=model.options[model.selectedIndex].text;
  let t=threads.find(t=>t.id===active);
@@ -263,7 +290,7 @@ async function submit(){
  t.messages.push({role:"user",content:prompt});
  input.value="";count();feedback.hidden=true;render();
  const box=addAI(null,label);scroll();
- if(firstMessage)generateTitle(t,prompt,label,titleModel);
+ 
  try{
   if(requestedMemory && memory.enabled){
    const status=await curateMemory(prompt,titleModel);
@@ -272,12 +299,14 @@ async function submit(){
    t.messages.push({role:"assistant",content:msg,label});save();render();return;
   }
   if(localAnswer){t.messages.push({role:"assistant",content:localAnswer,label});save();render();return;}
+  await loadPuter();
   const opts={};if(model.value)opts.model=model.value;
   const res=await chatWithTimeout([{role:"system",content:"You are Folio AI, an application developed by Oneil. Only when explicitly asked about your application identity or developer, identify Folio AI and Oneil. Answer all other questions normally and helpfully. Do not claim Oneil trained the underlying model. The selected model is "+label+". "+responseStyle()+"."},...([memoryContext()].filter(Boolean)),...previous,{role:"user",content:prompt}],opts);
   const raw=res?.message?.content??res?.text??res;
   const answer=typeof raw==="string"?raw:JSON.stringify(raw,null,2);
   if(!answer)throw new Error("Empty response");
-  t.messages.push({role:"assistant",content:answer,label});save();main.replaceChildren();for(const m of t.messages.slice(0,-1)){if(m.role==="user")addUser(m.content);else if(m.role==="assistant")addAI(m.content,m.label||"Folio AI");else if(m.role==="memory")addMemoryEvent(m);}await revealReply(answer,label);
+  t.messages.push({role:"assistant",content:answer,label});save();
+  if(firstMessage)generateTitle(t,prompt,label,titleModel);main.replaceChildren();for(const m of t.messages.slice(0,-1)){if(m.role==="user")addUser(m.content);else if(m.role==="assistant")addAI(m.content,m.label||"Folio AI");else if(m.role==="memory")addMemoryEvent(m);}await revealReply(answer,label);
   // Release the composer before optional memory curation finishes.
   if(memory.enabled)curateMemory(prompt,titleModel).then(result=>{
    if(!threads.includes(t)||result?.status!=="updated")return;
@@ -288,7 +317,7 @@ async function submit(){
   
  }catch(e){
   t.messages.pop();if(!t.messages.length){threads=threads.filter(x=>x!==t);active=null;}
-  render();addAI("Request failed: "+(e?.message||String(e)),"Error");input.value=prompt;count();
+  render();addAI("Request failed: "+errorText(e),"Error");input.value=prompt;count();
  }finally{busy=false;send.disabled=false;model.disabled=false;renderList();scroll();input.focus();}
 }
 $("nav-open-btn").onclick=open;$("nav-close-btn").onclick=close;$("nav-backdrop").onclick=close;
