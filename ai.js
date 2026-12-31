@@ -7,7 +7,7 @@ const feedback=$("composer-feedback"), counter=$("char-counter");
 const key="folio-threads-v1";
 // Visible build marker to verify the correct script is loaded.
 const buildMarker=document.createElement("small");
-buildMarker.textContent="Folio build 15";
+buildMarker.textContent="Folio build 16";
 buildMarker.style.cssText="position:fixed;bottom:2px;left:4px;z-index:9999;font:10px sans-serif;opacity:.65;pointer-events:none";
 document.body.appendChild(buildMarker);
 let threads=[], active=null, busy=false;
@@ -242,9 +242,15 @@ async function generateTitle(thread, prompt, label, modelValue){
   thread.title=title;save();renderList();
  }catch{/* Keep the initial title if title generation fails. */}
 }
+// A stalled optional service must never lock the composer indefinitely.
+async function chatWithTimeout(messages,opts){
+ let timer;
+ try{return await Promise.race([puter.ai.chat(messages,opts),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("AI request timed out. Check your connection and try again.")),90000);})]);}
+ finally{clearTimeout(timer);}
+}
 async function submit(){
  const prompt=input.value.trim();if(!prompt||busy)return;
- if(!window.puter && !identityReply(prompt,model.options[model.selectedIndex].text)){feedback.textContent="Puter.js failed to load. Check your connection.";feedback.hidden=false;return;}
+ if(!window.puter?.ai?.chat && !identityReply(prompt,model.options[model.selectedIndex].text)){feedback.textContent="Puter.js failed to load. Check your connection.";feedback.hidden=false;return;}
  busy=true;send.disabled=true;model.disabled=true;
  const label=model.options[model.selectedIndex].text;
  let t=threads.find(t=>t.id===active);
@@ -267,12 +273,18 @@ async function submit(){
   }
   if(localAnswer){t.messages.push({role:"assistant",content:localAnswer,label});save();render();return;}
   const opts={};if(model.value)opts.model=model.value;
-  const res=await puter.ai.chat([{role:"system",content:"You are Folio AI, an application developed by Oneil. Only when explicitly asked about your application identity or developer, identify Folio AI and Oneil. Answer all other questions normally and helpfully. Do not claim Oneil trained the underlying model. The selected model is "+label+". "+responseStyle()+"."},...([memoryContext()].filter(Boolean)),...previous,{role:"user",content:prompt}],opts);
+  const res=await chatWithTimeout([{role:"system",content:"You are Folio AI, an application developed by Oneil. Only when explicitly asked about your application identity or developer, identify Folio AI and Oneil. Answer all other questions normally and helpfully. Do not claim Oneil trained the underlying model. The selected model is "+label+". "+responseStyle()+"."},...([memoryContext()].filter(Boolean)),...previous,{role:"user",content:prompt}],opts);
   const raw=res?.message?.content??res?.text??res;
   const answer=typeof raw==="string"?raw:JSON.stringify(raw,null,2);
   if(!answer)throw new Error("Empty response");
-  t.messages.push({role:"assistant",content:answer,label});save();main.replaceChildren();for(const m of t.messages.slice(0,-1)){if(m.role==="user")addUser(m.content);else if(m.role==="assistant")addAI(m.content,m.label||"Folio AI");}await revealReply(answer,label);
-  if(memory.enabled){const result=await curateMemory(prompt,titleModel);recordMemoryEvent(t,result);}
+  t.messages.push({role:"assistant",content:answer,label});save();main.replaceChildren();for(const m of t.messages.slice(0,-1)){if(m.role==="user")addUser(m.content);else if(m.role==="assistant")addAI(m.content,m.label||"Folio AI");else if(m.role==="memory")addMemoryEvent(m);}await revealReply(answer,label);
+  // Release the composer before optional memory curation finishes.
+  if(memory.enabled)curateMemory(prompt,titleModel).then(result=>{
+   if(!threads.includes(t)||result?.status!=="updated")return;
+   const detail=result.added&&result.removed?"Memory notes changed.":result.added?"New memory saved.":result.removed?"Memory notes removed or revised.":"Your memory was updated.";
+   const event={role:"memory",detail};t.messages.push(event);save();
+   if(active===t.id){render();const last=main.lastElementChild;if(last)last.classList.add("folio-memory-enter");scroll();}
+  }).catch(()=>{});
   
  }catch(e){
   t.messages.pop();if(!t.messages.length){threads=threads.filter(x=>x!==t);active=null;}
