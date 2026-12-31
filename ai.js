@@ -293,6 +293,7 @@ async function submit(){
  
  try{
   if(requestedMemory && memory.enabled){
+   await loadPuter();
    const status=await curateMemory(prompt,titleModel);
    if(status?.status==="updated"){render();recordMemoryEvent(t,status);return;}
    const msg=status==="full"?"Memory is full. Please edit your notes.":status==="unavailable"?"Could not save memory right now.":"No suitable new memory was saved.";
